@@ -292,7 +292,7 @@ def _fetch_system_prompt() -> str:
     try:
         resp = requests.get(
             "https://gromapp.x10.mx/sys.txt",
-            timeout=5
+            timeout=(3, 5)  # ✅ FIX: tuple timeout
         )
         if resp.status_code == 200 and resp.text.strip():
             return resp.text.strip()
@@ -1522,7 +1522,7 @@ class TokenManager:
                         "username": self.auth_manager.get_username(),
                         "tokens_used": total,
                     },
-                    timeout=5,
+                    timeout=(2, 4),  # ✅ FIX: tuple timeout
                 )
             except Exception:
                 pass
@@ -2107,7 +2107,7 @@ class ConversationMemory:
             resp = requests.post(
                 CHECKUSER_URL,
                 json={"username": u, "password": p},
-                timeout=5,
+                timeout=(2, 4),  # ✅ FIX: tuple timeout
             )
             if resp.status_code == 200:
                 d = resp.json()
@@ -2219,7 +2219,7 @@ class ConversationMemory:
                         "session":  sess_dict,
                         "data":     chat_data,
                     },
-                    timeout=12,
+                    timeout=(3, 10),  # ✅ FIX: tuple timeout
                 )
                 if resp.status_code == 200 and resp.json().get("success"):
                     pushed += 1
@@ -2250,7 +2250,7 @@ class ConversationMemory:
             resp = requests.post(
                 DONGBO_URL,
                 json={"action": "get_all_sessions", "username": u, "password": p},
-                timeout=15,
+                timeout=(3, 12),  # ✅ FIX: tuple timeout
             )
             print(f"[PULL] HTTP status: {resp.status_code}")
             if resp.status_code != 200:
@@ -2323,7 +2323,7 @@ class ConversationMemory:
                         "password":   p,
                         "session_id": sess.id,
                     },
-                    timeout=15,
+                    timeout=(3, 12),  # ✅ FIX: tuple timeout
                 )
                 if r2.status_code == 200:
                     d2 = r2.json()
@@ -2396,7 +2396,7 @@ class ConversationMemory:
                         "session":  session.to_dict(),
                         "data":     data_snapshot,
                     },
-                    timeout=12,
+                    timeout=(3, 10),  # ✅ FIX: tuple timeout
                 )
                 if resp.status_code == 200 and resp.json().get("success"):
                     pass
@@ -2433,7 +2433,7 @@ class ConversationMemory:
                     "password":   p,
                     "session_id": session_id,
                 },
-                timeout=15,
+                timeout=(3, 12),  # ✅ FIX: tuple timeout
             )
             raw = resp.text.strip()
             if not raw:
@@ -7740,7 +7740,7 @@ class GromgptApp(BaseWindow):
             resp = requests.post(
                 NOTIF_URL,
                 json={"action": "get", "username": username},
-                timeout=6,
+                timeout=(3, 6),  # ✅ FIX: tuple timeout
             )
             data = resp.json()
             if not data.get("success"):
@@ -7793,7 +7793,7 @@ class GromgptApp(BaseWindow):
             requests.post(
                 NOTIF_URL,
                 json={"action": "mark", "username": username, "ids": ids},
-                timeout=5,
+                timeout=(2, 4),  # ✅ FIX: tuple timeout
             )
         except Exception:
             pass
@@ -10242,7 +10242,7 @@ class GromgptApp(BaseWindow):
                         resp = requests.get(
                             url,
                             headers={"Authorization": f"Bearer {POLLINATIONS_API_KEY}"},
-                            timeout=120,
+                            timeout=(5, 115),  # ✅ FIX: tuple timeout
                         )
                         if resp.status_code == 200:
                             ct = resp.headers.get("content-type", "")
@@ -10266,7 +10266,7 @@ class GromgptApp(BaseWindow):
             )
             try:
                 _update_status(f"🔄 Thử phương án dự phòng… (model: {fb_model})")
-                resp = requests.get(url_fb, timeout=120)
+                resp = requests.get(url_fb, timeout=(5, 115))  # ✅ FIX: tuple timeout
                 if resp.status_code == 200:
                     ct = resp.headers.get("content-type", "")
                     if "image" in ct or len(resp.content) > 2000:
@@ -10821,7 +10821,7 @@ class GromgptApp(BaseWindow):
                     "Content-Type": "application/json",
                 },
                 stream=True,
-                timeout=60,
+                timeout=(5, 55),  # ✅ FIX: tuple timeout
             ) as response:
 
                 if response.status_code != 200:
@@ -11306,7 +11306,7 @@ class GromgptApp(BaseWindow):
                     "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json",
                 },
-                timeout=60,
+                timeout=(5, 55),  # ✅ FIX: tuple timeout
             )
             
             if response.status_code == 200:
